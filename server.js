@@ -8,7 +8,7 @@ app.use(cors());
 app.use(express.json());
 
 // !!! ВСТАВЬ СЮДА СВОЙ ТОКЕН БОТА ИЗ @BotFather !!!
-const BOT_TOKEN = '9215384636:AAFUueMTNEpe4o7bi9lV7xZmFkrIIWgrEKc';
+const BOT_TOKEN = process.env.BOT_TOKEN;
 
 // Простая база данных в файле
 const DB_FILE = './db.json';
