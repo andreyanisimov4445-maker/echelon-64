@@ -722,7 +722,106 @@
       document.getElementById('hdr-pts').textContent = State.pts;
       document.getElementById('hdr-rank-title').textContent = `Кандидат Клуба · ${State.rating} ELO`;
     }
-  }, 1500);
+    }, 1500);
+<script>
+<script>
+(function() {
+  'use strict';
+
+  // Ждем загрузки страницы, чтобы все элементы точно существовали
+  setTimeout(() => {
+    // 1. ОЖИВЛЯЕМ ПОДАРОК (Запрос к серверу)
+    const giftBtn = document.getElementById('btn-claim-gift');
+    if (giftBtn) {
+      giftBtn.onclick = async () => {
+        giftBtn.disabled = true;
+        giftBtn.textContent = 'ЗАГРУЗКА...';
+        
+        // Стучимся на наш сервер Render
+        const res = await apiCall('/api/gift', {});
+        
+        if (res && res.reward) {
+          // Успех
+          giftBtn.textContent = 'ПОЛУЧЕНО СЕГОДНЯ';
+          document.getElementById('hdr-pts').textContent = res.pts;
+          window.EchelonEngine.State.pts = res.pts;
+          alert(`Ура! Вы получили ${res.reward} PTS.`);
+        } else {
+          // Ошибка (например, уже получали сегодня или не зашли через Telegram)
+          giftBtn.textContent = 'ЗАБРАТЬ';
+          giftBtn.disabled = false;
+          alert(res && res.error ? res.error : 'Ошибка. Зайдите через Telegram.');
+        }
+      };
+    }
+
+    // 2. ОЖИВЛЯЕМ ПОИСК СОПЕРНИКА
+    const searchBtn = document.getElementById('btn-quick-match');
+    if (searchBtn) {
+      searchBtn.onclick = () => {
+        const box = document.getElementById('search-status-box');
+        if (box) box.style.display = 'block';
+        
+        // Имитация поиска (через 2 секунды запускаем игру с ботом)
+        setTimeout(() => {
+          if (box) box.style.display = 'none';
+          // Запускаем матч (вызываем функцию из Блока 4)
+          document.getElementById('btn-ai-practice').click();
+        }, 2000);
+      };
+    }
+
+    // Кнопка ОТМЕНА поиска
+    const cancelBtn = document.getElementById('btn-cancel-search');
+    if (cancelBtn) {
+      cancelBtn.onclick = () => {
+        const box = document.getElementById('search-status-box');
+        if (box) box.style.display = 'none';
+      };
+    }
+
+    // 3. ЗАПОЛНЯЕМ ПРОФИЛЬ (Данные из Telegram)
+    const tg = window.Telegram?.WebApp;
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      const nameStr = u.first_name + (u.last_name ? ' ' + u.last_name : '');
+      
+      const profName = document.getElementById('prof-name');
+      if (profName) profName.textContent = nameStr;
+      
+      const profAvatar = document.getElementById('prof-avatar-slot');
+      if (profAvatar) profAvatar.innerHTML = `<div class="av-fallback lg">${u.first_name.charAt(0)}</div>`;
+    }
+
+    // 4. ОТРИСОВКА МАГАЗИНА (Заглушка для красоты)
+    const shopGrid = document.getElementById('pts-shop-list');
+    if (shopGrid) {
+      shopGrid.innerHTML = `
+        <div class="skin-card">
+          <div class="skin-name">Императорский Нефрит</div>
+          <div class="skin-sub">3 500 PTS</div>
+          <button class="btn btn-gold btn-sm" onclick="alert('Скоро в продаже!')">КУПИТЬ</button>
+        </div>
+        <div class="skin-card">
+          <div class="skin-name">Кибер-Неон 2077</div>
+          <div class="skin-sub">5 500 PTS</div>
+          <button class="btn btn-gold btn-sm" onclick="alert('Скоро в продаже!')">КУПИТЬ</button>
+        </div>
+      `;
+    }
+
+    // 5. ВКЛАДКИ (на случай если старые не сработали)
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn, .tab-view').forEach(e => e.classList.remove('active'));
+        btn.classList.add('active'); 
+        const tab = document.getElementById('tab-' + btn.dataset.tab);
+        if (tab) tab.classList.add('active');
+      };
+    });
+
+  }, 1000); // Задержка 1 секунда, чтобы Блок 4 успел загрузиться
+})();
 </script>
 </body>
 </html>
