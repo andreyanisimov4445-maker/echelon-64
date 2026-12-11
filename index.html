@@ -50,6 +50,7 @@
   .btn:active{transform:scale(.98)}.btn:disabled{opacity:.45;cursor:not-allowed}
   .btn-gold{background:linear-gradient(135deg,#f3e5ab,#d4af37 55%,#a88019);color:#05070b;box-shadow:0 4px 16px rgba(212,175,55,.25)}
   .btn-ice{background:linear-gradient(135deg,#e0f2fe,#38bdf8);color:#05070b}
+  body.in-match .app-shell, body.in-match .bottom-nav { display: none !important; }
   .btn-dark{background:#131a29;color:#e2e8f0;border:1px solid #26324a}
   .btn-red{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
   .btn-sm{padding:7px 10px;min-height:34px;font-size:11px;border-radius:8px;width:auto}
@@ -593,7 +594,7 @@
       document.getElementById('arena-overlay').classList.add('active');
       document.getElementById('arena-hint-bar').textContent = 'Ваш ход.';
       document.body.classList.add('in-match');
-      Board.resize();
+      setTimeout(() => { Board.resize(); }, 50);
       this.timer();
     },
     applyMove(move) {
