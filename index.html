@@ -634,6 +634,9 @@
     end(win, reason) {
       State.match.isOver = true; clearInterval(window.tm);
       Sound.play(win ? 'win' : 'lose');
+      apiCall('/api/match', { result: win ? 'win' : 'lose' }).then(res => {
+  if(res && res.rating) document.getElementById('hdr-rank-title').textContent = `Кандидат Клуба · ${res.rating} ELO`;
+});
       document.getElementById('end-title').textContent = win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ';
       document.getElementById('end-title').style.color = win ? 'var(--green)' : 'var(--red)';
       document.getElementById('end-reason').textContent = reason;
@@ -691,6 +694,35 @@
 
   document.addEventListener('DOMContentLoaded', UI.init);
 })();
+        </script>
+<script>
+  const API_URL = 'https://echelon-64.onrender.com';
+  
+  async function apiCall(path, body = null) {
+    const tg = window.Telegram?.WebApp;
+    if (!tg || !tg.initData) return null;
+    try {
+      const options = {
+        method: body ? 'POST' : 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify({ initData: tg.initData, ...body }) : null
+      };
+      const res = await fetch(API_URL + path, options);
+      return await res.json();
+    } catch (e) { return null; }
+  }
+
+  // Загружаем профиль с сервера при входе
+  setTimeout(async () => {
+    const data = await apiCall('/api/auth');
+    if (data && data.user) {
+      const State = window.EchelonEngine.State;
+      State.rating = data.user.rating;
+      State.pts = data.user.pts;
+      document.getElementById('hdr-pts').textContent = State.pts;
+      document.getElementById('hdr-rank-title').textContent = `Кандидат Клуба · ${State.rating} ELO`;
+    }
+  }, 1500);
 </script>
 </body>
 </html>
